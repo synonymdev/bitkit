@@ -1,18 +1,18 @@
 {
   "platforms": {
     "ios": {
-      "version": "v3.1.1",
-      "buildNumber": 204,
-      "notes": "https://github.com/synonymdev/bitkit-ios/releases/tag/v3.1.1",
-      "pub_date": "2026-11-12T13:51:18Z",
+      "version": "v3.2.0-rc4",
+      "buildNumber": 208,
+      "notes": "https://github.com/synonymdev/bitkit-ios/releases/tag/v3.2.0-rc4",
+      "pub_date": "2026-12-04T19:51:30Z",
       "url": "https://apps.apple.com/app/bitkit-wallet/id6502440655",
       "critical": true
     },
     "android": {
-      "version": "v3.1.1",
-      "buildNumber": 197,
-      "notes": "https://github.com/synonymdev/bitkit-android/releases/tag/v3.1.1",
-      "pub_date": "2026-11-12T13:19:26Z",
+      "version": "v3.2.0-rc4",
+      "buildNumber": 201,
+      "notes": "https://github.com/synonymdev/bitkit-android/releases/tag/v3.2.0-rc4",
+      "pub_date": "2026-12-04T19:50:51Z",
       "url": "https://play.google.com/store/apps/details?id=to.bitkit",
       "critical": true
     }
