@@ -28,11 +28,22 @@ Prefer the same platform-neutral benefit wording here. Do not describe Google's 
 
 Validate the English draft before translating, then review English, French, Spanish, Portuguese and German independently. Before submission, enumerate the actual configured store locales and record the language-to-locale mapping, including regional variants. Check every populated locale, not only the five source-language headings.
 
+Inspect the intended version’s release-note fields as early as possible. Record the live locale identifiers, including regional variants, separately from general listing translations. Use the 3.2.1 planning baseline below only for comparison or provisional drafts.
+
+| Store | English | French | Spanish | Portuguese | German |
+|---|---|---|---|---|---|
+| App Store | en-US, en-GB | fr-CA | es-MX | pt-BR | de-DE |
+| Google Play | en-US | fr-CA, fr-FR | es-419 | pt-BR, pt-PT | de-DE |
+
+Map each live locale to reviewed copy. Reuse a translation only after checking regional terminology and grammar. Include distinct variants in the review document. If the console is unavailable, mark the mapping provisional. Reconcile additions and removals against the live fields before submission.
+
+Keep the locale labels and approved text aligned in the local notes and the shared Google Doc. Use the Doc as the review and copy source when available. Put every applicable locale code in the language heading, for example `English (en-US, en-GB)`, with the paste-ready paragraph immediately below. Use a separate heading for a variant that needs different copy. Check that the headings cover every live field exactly once. Recheck the mapping and wording after edits.
+
 For each text, verify the feature claims, platform/store references, natural grammar and current destination length/format rules. For App Store text, run a case-insensitive search for competing-platform/store references (at least `Android`, `Google Play` and `Play Store`) across every translation and resolve each hit or record its documented approval. Also review translated references semantically; a clean string search alone is insufficient. Confirm no unsupported feature, extra promise or omitted material change appeared in translation. Never mark an unread or missing translation as checked.
 
 ## 4. Synchronize approved text and read it back
 
-Keep one approved wording per platform/language. Synchronize it across:
+Keep one approved wording per platform and locale. Synchronize it across:
 
 - The app repo's `.ai/release-notes-{version}.md`.
 - The existing platform/version review document in Drive, when used.
@@ -53,7 +64,7 @@ Save a compact record in `.ai/store-notes-check-{version}.md` and include its pa
 - Shared-guide revision, official policy links and check date.
 - Source languages checked, configured locale mapping and length/wording results.
 - Local/Drive/GitHub synchronization results; explicitly list unavailable destinations.
-- Store readback per locale, selected build and release policy when verified.
+- Store readback per locale (identifier, source wording, length, match or discrepancy and pending action), selected build and release policy when verified.
 - Outstanding content questions, missing checks and their follow-up.
 
 At generation time, store-console readback may be **pending**; do not block branch/build preparation solely because the store draft does not exist yet. Before each authorized submission or resubmission, complete the store readback and resolve content/policy questions. Report **verified** only for checks actually completed; a generated summary or a saved draft is not store approval.
