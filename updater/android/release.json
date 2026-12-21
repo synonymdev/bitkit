@@ -2,12 +2,12 @@
   "platforms": {
     "ios": null,
     "android": {
-      "version": "v3.2.0-rc4",
-      "buildNumber": 201,
-      "notes": "https://github.com/synonymdev/bitkit-android/releases/tag/v3.2.0-rc4",
-      "pub_date": "2026-12-04T19:50:51Z",
+      "version": "v3.2.1",
+      "buildNumber": 202,
+      "notes": "https://github.com/synonymdev/bitkit-android/releases/tag/v3.2.1",
+      "pub_date": "2026-12-21T15:42:01Z",
       "url": "https://play.google.com/store/apps/details?id=to.bitkit",
-      "critical": true
+      "critical": false
     }
   }
 }
