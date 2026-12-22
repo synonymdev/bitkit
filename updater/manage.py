@@ -78,6 +78,18 @@ def update(platform, version=None, build=None, minimum=None):
     save("v2", platforms)
 
 
+def legacy_entry(name, build, date):
+    datetime.strptime(date, "%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "version": "v" + VERSION,
+        "buildNumber": build,
+        "notes": RELEASES.format("bitkit-" + name) + "/tag/v" + VERSION,
+        "pub_date": date,
+        "url": STORES[name],
+        "critical": True,
+    }
+
+
 def freeze(ios_date, android_date):
     platforms = read_v2()
     legacy = {}
@@ -86,21 +98,36 @@ def freeze(ios_date, android_date):
         build = policy["buildNumber"]
         if policy["version"] != VERSION or policy["minimumSupportedBuild"] != build:
             raise ValueError("Freeze requires the initial 3.3.0 policies")
-        datetime.strptime(date, "%Y-%m-%dT%H:%M:%SZ")
-        legacy[name] = {
-            "version": "v" + VERSION,
-            "buildNumber": build,
-            "notes": RELEASES.format("bitkit-" + name) + "/tag/v" + VERSION,
-            "pub_date": date,
-            "url": STORES[name],
-            "critical": True,
-        }
+        legacy[name] = legacy_entry(name, build, date)
     # Both files can be regenerated from the initial v2 policy after an interrupted freeze.
     save("ios", legacy)
     save("android", {"ios": None, "android": legacy["android"]})
 
 
+def validate_legacy():
+    policies = read_v2()
+    shared = json.loads((ROOT / "ios/release.json").read_text())
+    native = json.loads((ROOT / "android/release.json").read_text())
+    expected = {}
+    for name, policy in policies.items():
+        entry = shared["platforms"][name]
+        build = entry["buildNumber"]
+        if type(build) is not int or not 1 <= build <= policy["buildNumber"]:
+            raise ValueError(f"Invalid legacy {name} build")
+        if policy["version"] == VERSION and build != policy["buildNumber"]:
+            raise ValueError(f"Wrong legacy {name} cutoff")
+        expected[name] = legacy_entry(name, build, entry["pub_date"])
+    # Compare JSON types too. Python considers True and 1 equal.
+    expected_native = {"ios": None, "android": expected["android"]}
+    actual = json.dumps([shared, native], sort_keys=True)
+    required = json.dumps([{"platforms": expected}, {"platforms": expected_native}], sort_keys=True)
+    if actual != required:
+        raise ValueError("Both legacy files must match the mandatory 3.3.0 schema")
+
+
 def verify(legacy=False):
+    if legacy:
+        validate_legacy()
     feeds = LEGACY_URLS if legacy else {"v2": V2_URL}
     for name, url in feeds.items():
         expected = (ROOT / name / "release.json").read_bytes()
@@ -124,9 +151,8 @@ def main():
     cutover = commands.add_parser("freeze")
     cutover.add_argument("--ios-date", required=True)
     cutover.add_argument("--android-date", required=True)
-    commands.add_parser("validate")
-    check = commands.add_parser("verify")
-    check.add_argument("--legacy", action="store_true")
+    for command in ("validate", "verify"):
+        commands.add_parser(command).add_argument("--legacy", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "init":
@@ -135,11 +161,13 @@ def main():
             update(args.platform, args.version, args.build, args.minimum)
         elif args.command == "freeze":
             freeze(args.ios_date, args.android_date)
+        elif args.command == "validate" and args.legacy:
+            validate_legacy()
         else:
             read_v2()
             if args.command == "verify":
                 verify(args.legacy)
-    except (ValueError, KeyError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.error(str(exc))
 
 

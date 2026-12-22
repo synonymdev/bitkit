@@ -28,6 +28,7 @@ python3 updater/manage.py verify
 ```sh
 python3 updater/manage.py verify
 python3 updater/manage.py freeze --ios-date "$IOS_DATE" --android-date "$ANDROID_DATE"
+python3 updater/manage.py validate --legacy
 ```
 
 3. Review both legacy files. All populated entries must have `critical: true`, the respective 3.3.0 builds and store URLs. [Legacy iOS and React Native 1.1.6](https://github.com/synonymdev/bitkit/releases/download/updater/release.json) require both entries. [Legacy native Android](https://github.com/synonymdev/bitkit-android/releases/download/updater/release.json) requires `ios: null` and strict legacy fields. Record and merge both files, then upload from the approved revision.

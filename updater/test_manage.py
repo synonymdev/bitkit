@@ -108,3 +108,26 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 manage.verify()
             manage.verify(legacy=True)
+
+    def test_matching_local_and_remote_legacy_files_must_have_a_valid_freeze(self):
+        for field, value in (("version", "v3.2.1"), ("critical", False), ("critical", 1),
+                             ("buildNumber", 214), ("url", "invalid"), ("unexpected", True)):
+            self.freeze()
+            shared = json.loads(self.contents("ios"))["platforms"]
+            shared["ios"][field] = value
+            manage.save("ios", shared)
+            with self.subTest(field=field, value=value), patch.object(manage, "urlopen") as fetch:
+                fetch.side_effect = [io.BytesIO(self.contents(name)) for name in ("ios", "android")]
+                with self.assertRaises(ValueError):
+                    manage.verify(legacy=True)
+                fetch.assert_not_called()
+
+    def test_native_android_must_match_the_shared_android_entry_and_keep_null_ios(self):
+        self.freeze()
+        shared = json.loads(self.contents("ios"))["platforms"]
+        manage.save("android", shared)
+        with self.assertRaises(ValueError):
+            manage.validate_legacy()
+        manage.save("android", {"ios": None, "android": dict(shared["android"], buildNumber=207)})
+        with self.assertRaises(ValueError):
+            manage.validate_legacy()
