@@ -48,6 +48,8 @@ def validate(platforms):
 
 def read_v2():
     data = json.loads((ROOT / "v2/release.json").read_text())
+    if not isinstance(data, dict) or data.keys() != {"platforms"}:
+        raise ValueError("Expected only platforms at the v2 root")
     validate(data["platforms"])
     return data["platforms"]
 
@@ -64,10 +66,12 @@ def initialize(ios, android):
 
 
 def update(platform, version=None, build=None, minimum=None):
-    platforms = read_v2()
-    entry = platforms[platform]
     if (version is None) != (build is None):
         raise ValueError("Supply both version and build for a release")
+    if build is None and minimum is None:
+        raise ValueError("Supply --version and --build or --minimum")
+    platforms = read_v2()
+    entry = platforms[platform]
     if build is not None:
         if build < entry["buildNumber"]:
             raise ValueError("Latest build cannot decrease")
@@ -128,6 +132,8 @@ def validate_legacy():
 def verify(legacy=False):
     if legacy:
         validate_legacy()
+    else:
+        read_v2()
     feeds = LEGACY_URLS if legacy else {"v2": V2_URL}
     for name, url in feeds.items():
         expected = (ROOT / name / "release.json").read_bytes()
@@ -161,12 +167,12 @@ def main():
             update(args.platform, args.version, args.build, args.minimum)
         elif args.command == "freeze":
             freeze(args.ios_date, args.android_date)
+        elif args.command == "verify":
+            verify(args.legacy)
         elif args.command == "validate" and args.legacy:
             validate_legacy()
         else:
             read_v2()
-            if args.command == "verify":
-                verify(args.legacy)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.error(str(exc))
 

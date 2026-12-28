@@ -72,6 +72,24 @@ class ReleaseTests(unittest.TestCase):
                 manage.update("ios", version=version, build=build)
         self.assertEqual(self.contents("v2"), previous)
 
+    def test_reject_invalid_v2_root_before_verification(self):
+        extra = {"platforms": manage.read_v2(), "minimumSupportedBuild": 215}
+        for data in (extra, {}, []):
+            with self.subTest(data=data), patch.object(manage, "urlopen") as fetch:
+                (self.root / "v2/release.json").write_text(json.dumps(data))
+                with self.assertRaises(ValueError):
+                    manage.read_v2()
+                with self.assertRaises(ValueError):
+                    manage.verify()
+                fetch.assert_not_called()
+
+    def test_update_requires_change_options_before_saving(self):
+        for name in ("ios", "android"):
+            with self.subTest(platform=name), patch.object(manage, "save") as save:
+                with self.assertRaises(ValueError):
+                    manage.update(name)
+                save.assert_not_called()
+
     def test_validate_both_entries(self):
         for name in ("ios", "android"):
             data = manage.read_v2()
