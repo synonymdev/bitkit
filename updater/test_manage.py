@@ -83,6 +83,17 @@ class ReleaseTests(unittest.TestCase):
                     manage.verify()
                 fetch.assert_not_called()
 
+    def test_reject_duplicate_v2_fields_before_verification(self):
+        valid = self.contents("v2").decode()
+        for field in ("platforms", "ios", "minimumSupportedBuild"):
+            key = json.dumps(field)
+            duplicate = valid.replace(key, f"{key}: null, {key}", 1)
+            with self.subTest(field=field), patch.object(manage, "urlopen") as fetch:
+                (self.root / "v2/release.json").write_text(duplicate)
+                with self.assertRaisesRegex(ValueError, "Duplicate v2 field"):
+                    manage.verify()
+                fetch.assert_not_called()
+
     def test_update_requires_change_options_before_saving(self):
         for name in ("ios", "android"):
             with self.subTest(platform=name), patch.object(manage, "save") as save:

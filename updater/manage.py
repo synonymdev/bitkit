@@ -46,8 +46,16 @@ def validate(platforms):
             raise ValueError(f"Invalid {name} minimum or latest build")
 
 
+def unique_v2_fields(pairs):
+    # Native decoders may disagree on which value to use for a repeated key.
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate v2 field")
+    return fields
+
+
 def read_v2():
-    data = json.loads((ROOT / "v2/release.json").read_text())
+    data = json.loads((ROOT / "v2/release.json").read_text(), object_pairs_hook=unique_v2_fields)
     if not isinstance(data, dict) or data.keys() != {"platforms"}:
         raise ValueError("Expected only platforms at the v2 root")
     validate(data["platforms"])
